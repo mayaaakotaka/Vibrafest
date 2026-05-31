@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro de Bandas - Festival de Música IFPR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="usuarios.css">
+  <style>
+    .bandas-container {
+      max-width: 900px;
+      margin: 32px auto;
+      background: #fff;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(25, 118, 210, 0.15);
+    }
+
+    .bandas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .bandas-header h2 {
+      color: #1565c0;
+      margin: 0;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #1565c0;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12.8px;
+      font-size: 16px;
+      border: 2px solid #90caf9;
+      border-radius: 8px;
+      box-sizing: border-box;
+      transition: border-color 0.3s;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #1976d2;
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .integrantes-group {
+      border: 2px dashed #90caf9;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .integrante-item input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 16px;
+      min-height: 40px;
+    }
+
+    .integrante-nome {
+      gap: 16px;
+      margin-bottom: 8px;
+      align-items: center;
+      font-size: 16px;
+      padding: 8px;
+    }
+
+    .integrante-item input {
+      flex: 1;
+    }
+
+    .btn-remove {
+      background: #d32f2f;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      margin: 8px;
+    }
+
+    .btn-add {
+      background: #1976d2;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .message {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .message.success {
+      background: #c8e6c9;
+      color: #2e7d32;
+      border: 1px solid #81c784;
+    }
+
+    .message.error {
+      background: #ffcdd2;
+      color: #c62828;
+      border: 1px solid #ef5350;
+    }
+
+    .bandas-list {
+      margin-top: 32px;
+    }
+
+    .banda-card {
+      background: #f5f9ff;
+      border: 2px solid #e3f2fd;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .banda-card h3 {
+      color: #1565c0;
+      margin-top: 0;
+    }
+
+    .banda-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .banda-info p {
+      margin: 8px 0;
+    }
+
+    .banda-info strong {
+      color: #1565c0;
+    }
+
+    .banda-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.3rem 12.8px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-pendente {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-avaliada {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .status-aprovada {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-rejeitada {
+      background: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <span>Cadastro de Bandas</span>
+      <div class="header-actions">
+        <button onclick="window.location.href='index.html'">Início</button>
+        <button onclick="logout()" class="logout-btn">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="bandas-container">
+    <div class="bandas-header">
+      <h2>Minhas Bandas</h2>
+      <button onclick="abrirFormulario()" class="submit-btn" style="width: auto; padding: 0.8rem 1.5rem;">
+        + Nova Banda
+      </button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <!-- Formulário de Cadastro -->
+    <div id="formularioBanda" style="display: none;">
+      <h3 style="color: #1565c0;">Cadastrar Nova Banda</h3>
+      <form id="formBanda">
+        <div class="form-group">
+          <label for="nomeBanda">Nome da Banda *</label>
+          <input type="text" id="nomeBanda" placeholder="Nome da banda" required>
+        </div>
+
+        <div class="form-group">
+          <label>Integrantes e Funções *</label>
+          <div id="integrantesContainer">
+            <div class="integrantes-group">
+              <div class="integrante-item">
+                <input type="text" placeholder="Nome do integrante" class="integrante-nome" required>
+                <input type="text" placeholder="Função (ex: Vocalista, Guitarrista)" class="integrante-funcao" required>
+                <button type="button" class="btn-remove" onclick="removerIntegrante(this)">Remover</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-add" onclick="adicionarIntegrante()">+ Adicionar Integrante</button>
+        </div>
+
+        <div class="form-group">
+          <label for="genero">Gênero Musical *</label>
+          <select id="genero" required>
+            <option value="">Selecione o gênero</option>
+            <option value="ROCK">Rock</option>
+            <option value="POP">Pop</option>
+            <option value="SERTANEJO">Sertanejo</option>
+            <option value="MPB">MPB</option>
+            <option value="RAP">Rap/Hip-Hop</option>
+            <option value="ELETRONICA">Eletrônica</option>
+            <option value="SAMBA">Samba</option>
+            <option value="FUNK">Funk</option>
+            <option value="OUTRO">Outro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="nomeMusica">Nome da Música *</label>
+          <input type="text" id="nomeMusica" placeholder="Nome da música a ser apresentada" required>
+        </div>
+
+        <div class="form-group">
+          <label for="arquivoAudio">Arquivo de Áudio ou Link *</label>
+          <input type="text" id="arquivoAudio" placeholder="URL do áudio (YouTube, SoundCloud, etc.) ou caminho do arquivo" required>
+          <small style="color: #666; font-size: 0.9rem;">Cole aqui o link do áudio ou faça upload do arquivo</small>
+        </div>
+
+        <div class="form-group">
+          <label for="eventoId">Evento *</label>
+          <select id="eventoId" required>
+            <option value="">Selecione o evento</option>
+          </select>
+        </div>
+
+        <div class="banda-actions">
+          <button type="submit" class="submit-btn">Cadastrar Banda</button>
+          <button type="button" onclick="fecharFormulario()" style="background: #666;">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Lista de Bandas -->
+    <div id="bandasList" class="bandas-list">
+      <h3 style="color: #1565c0;">Bandas Cadastradas</h3>
+      <div id="bandasContainer">
+        <p>Carregando suas bandas...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:3000";
+    let eventosDisponiveis = [];
+
+    // Verificar autenticação
+    window.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      
+      if (!token) {
+        alert('Você precisa estar logado para acessar esta página!');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      carregarEventos();
+      carregarBandas();
+    });
+
+    // Carregar eventos disponíveis
+    async function carregarEventos() {
+      try {
+        const resp = await fetch(`${API_URL}/eventos`);
+        if (resp.ok) {
+          const data = await resp.json();
+          eventosDisponiveis = data.eventos || [];
+          const select = document.getElementById('eventoId');
+          select.innerHTML = '<option value="">Selecione o evento</option>';
+          eventosDisponiveis.forEach(evento => {
+            if (evento.status === 'INSCRICOES_ABERTAS') {
+              const option = document.createElement('option');
+              option.value = evento.id;
+              option.textContent = `${evento.nome} - ${new Date(evento.data).toLocaleDateString('pt-BR')}`;
+              select.appendChild(option);
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Erro ao carregar eventos:', error);
+      }
+    }
+
+    // Carregar bandas do usuário
+    async function carregarBandas() {
+      try {
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        const resp = await fetch(`${API_URL}/bandas?usuarioId=${user.id}`);
+        
+        if (resp.ok) {
+          const data = await resp.json();
+          exibirBandas(data.bandas || []);
+        } else {
+          document.getElementById('bandasContainer').innerHTML = '<p>Nenhuma banda cadastrada ainda.</p>';
+        }
+      } catch (error) {
+        console.error('Erro ao carregar bandas:', error);
+        document.getElementById('bandasContainer').innerHTML = '<p>Erro ao carregar bandas. Tente novamente.</p>';
+      }
+    }
+
+    // Exibir bandas
+    function exibirBandas(bandas) {
+      const container = document.getElementById('bandasContainer');
+      
+      if (bandas.length === 0) {
+        container.innerHTML = '<p>Você ainda não cadastrou nenhuma banda. Clique em "Nova Banda" para começar!</p>';
+        return;
+      }
+
+      container.innerHTML = bandas.map(banda => `
+        <div class="banda-card">
+          <h3>${banda.nomeBanda}</h3>
+          <div class="banda-info">
+            <p><strong>Música:</strong> ${banda.nomeMusica}</p>
+            <p><strong>Gênero:</strong> ${banda.genero}</p>
+            <p><strong>Status:</strong> <span class="status-badge status-${banda.status?.toLowerCase() || 'pendente'}">${banda.status || 'PENDENTE'}</span></p>
+          </div>
+          <p><strong>Integrantes:</strong> ${formatarIntegrantes(banda.integrantes)}</p>
+          ${banda.arquivoAudio ? `<p><strong>Áudio:</strong> <a href="${banda.arquivoAudio}" target="_blank">Ouvir</a></p>` : ''}
+          <div class="banda-actions">
+            ${banda.status === 'PENDENTE' ? `<button onclick="editarBanda(${banda.id})" class="submit-btn" style="width: auto; padding: 0.5rem 1rem;">Editar</button>` : ''}
+            ${banda.status === 'PENDENTE' ? `<button onclick="cancelarInscricao(${banda.id})" class="btn-remove">Cancelar Inscrição</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Formatar integrantes (array de objetos) para texto amigável
+    function formatarIntegrantes(integrantes) {
+      if (!integrantes) return 'Não informado';
+
+      try {
+        // Se vier como string JSON do backend, tentar converter
+        if (typeof integrantes === 'string') {
+          integrantes = JSON.parse(integrantes);
+        }
+      } catch (e) {
+        return 'Não informado';
+      }
+
+      if (!Array.isArray(integrantes) || integrantes.length === 0) {
+        return 'Não informado';
+      }
+
+      return integrantes
+        .map(int => {
+          const nome = int.nome || int.name || '';
+          const funcao = int.funcao || int.função || int.role || '';
+          if (nome && funcao) return `${nome} (${funcao})`;
+          return nome || funcao || '';
+        })
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    // Adicionar integrante
+    function adicionarIntegrante() {
+      const container = document.getElementById('integrantesContainer');
+      const grupo = document.createElement('div');
+      grupo.className = 'integrantes-group';
+      grupo.innerHTML = `
+        <div class="integrante-item">
+          <input type="text" placeholder="Nome do integrante" class="integrante-nome" required>
+          <input type="text" placeholder="Função" class="integrante-funcao" required>
+          <button type="button" class="btn-remove" onclick="removerIntegrante(this)">Remover</button>
+        </div>
+      `;
+      container.appendChild(grupo);
+    }
+
+    // Remover integrante
+    function removerIntegrante(btn) {
+      btn.closest('.integrantes-group').remove();
+    }
+
+    // Abrir formulário
+    function abrirFormulario() {
+      document.getElementById('formularioBanda').style.display = 'block';
+      document.getElementById('bandasList').style.display = 'none';
+      carregarEventos();
+    }
+
+    // Fechar formulário
+    function fecharFormulario() {
+      document.getElementById('formularioBanda').style.display = 'none';
+      document.getElementById('bandasList').style.display = 'block';
+      document.getElementById('formBanda').reset();
+      bandaEditandoId = null;
+      document.getElementById('integrantesContainer').innerHTML = `
+        <div class="integrantes-group">
+          <div class="integrante-item">
+            <input type="text" placeholder="Nome do integrante" class="integrante-nome" required>
+            <input type="text" placeholder="Função" class="integrante-funcao" required>
+            <button type="button" class="btn-remove" onclick="removerIntegrante(this)">Remover</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Estado atual de edição (null = criando nova banda)
+    let bandaEditandoId = null;
+
+    // Cadastrar / atualizar banda
+    document.getElementById('formBanda').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      const integrantes = [];
+      
+      document.querySelectorAll('.integrantes-group').forEach(grupo => {
+        const nome = grupo.querySelector('.integrante-nome').value;
+        const funcao = grupo.querySelector('.integrante-funcao').value;
+        if (nome && funcao) {
+          integrantes.push({ nome, funcao });
+        }
+      });
+
+      const banda = {
+        nomeBanda: document.getElementById('nomeBanda').value,
+        integrantes: integrantes,
+        genero: document.getElementById('genero').value,
+        nomeMusica: document.getElementById('nomeMusica').value,
+        arquivoAudio: document.getElementById('arquivoAudio').value,
+        eventoId: document.getElementById('eventoId').value,
+        usuarioId: user.id
+      };
+
+      try {
+        const url = bandaEditandoId ? `${API_URL}/bandas/${bandaEditandoId}` : `${API_URL}/bandas`;
+        const method = bandaEditandoId ? 'PUT' : 'POST';
+
+        const resp = await fetch(url, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: JSON.stringify(banda)
+        });
+
+        const data = await resp.json();
+
+        if (resp.ok) {
+          showMessage(bandaEditandoId ? 'Banda atualizada com sucesso!' : 'Banda cadastrada com sucesso!', 'success');
+          fecharFormulario();
+          carregarBandas();
+        } else {
+          showMessage(data.message || 'Erro ao cadastrar banda!', 'error');
+        }
+      } catch (error) {
+        showMessage('Erro ao conectar com o servidor.', 'error');
+        console.error('Erro:', error);
+      }
+    });
+
+    // Carregar dados da banda para edição
+    async function editarBanda(id) {
+      try {
+        const resp = await fetch(`${API_URL}/bandas/${id}`);
+        if (!resp.ok) {
+          showMessage('Não foi possível carregar os dados da banda para edição.', 'error');
+          return;
+        }
+        const data = await resp.json();
+        const banda = data.banda;
+
+        bandaEditandoId = id;
+
+        // Preencher campos básicos
+        document.getElementById('nomeBanda').value = banda.nomeBanda || '';
+        document.getElementById('genero').value = banda.genero || '';
+        document.getElementById('nomeMusica').value = banda.nomeMusica || '';
+        document.getElementById('arquivoAudio').value = banda.arquivoAudio || '';
+        document.getElementById('eventoId').value = banda.eventoId || '';
+
+        // Preencher integrantes
+        let integrantes = banda.integrantes;
+        if (typeof integrantes === 'string') {
+          try {
+            integrantes = JSON.parse(integrantes);
+          } catch (e) {
+            integrantes = [];
+          }
+        }
+
+        const container = document.getElementById('integrantesContainer');
+        container.innerHTML = '';
+
+        if (!Array.isArray(integrantes) || integrantes.length === 0) {
+          integrantes = [{ nome: '', funcao: '' }];
+        }
+
+        integrantes.forEach(int => {
+          const grupo = document.createElement('div');
+          grupo.className = 'integrantes-group';
+          grupo.innerHTML = `
+            <div class="integrante-item">
+              <input type="text" placeholder="Nome do integrante" class="integrante-nome" value="${int.nome || ''}" required>
+              <input type="text" placeholder="Função (ex: Vocalista, Guitarrista)" class="integrante-funcao" value="${int.funcao || ''}" required>
+              <button type="button" class="btn-remove" onclick="removerIntegrante(this)">Remover</button>
+            </div>
+          `;
+          container.appendChild(grupo);
+        });
+
+        // Abrir formulário em modo edição
+        document.getElementById('formularioBanda').style.display = 'block';
+        document.getElementById('bandasList').style.display = 'none';
+        showMessage('Editando banda. Após ajustar os dados, clique em "Cadastrar Banda" para salvar.', 'success');
+      } catch (error) {
+        console.error('Erro ao carregar banda para edição:', error);
+        showMessage('Erro ao carregar banda para edição.', 'error');
+      }
+    }
+
+    // Cancelar inscrição (delete)
+    async function cancelarInscricao(id) {
+      if (!confirm('Tem certeza que deseja cancelar a inscrição desta banda?')) return;
+
+      try {
+        const resp = await fetch(`${API_URL}/bandas/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+
+        const data = await resp.json();
+
+        if (resp.ok) {
+          showMessage('Inscrição cancelada com sucesso.', 'success');
+          carregarBandas();
+        } else {
+          showMessage(data.message || 'Não foi possível cancelar a inscrição.', 'error');
+        }
+      } catch (error) {
+        console.error('Erro ao cancelar inscrição:', error);
+        showMessage('Erro ao cancelar inscrição. Tente novamente.', 'error');
+      }
+    }
+
+    // Mostrar mensagem
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type}`;
+      messageDiv.style.display = 'block';
+      setTimeout(() => {
+        messageDiv.style.display = 'none';
+      }, 5000);
+    }
+
+    // Logout
+    function logout() {
+      if (confirm('Deseja realmente sair?')) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>
+

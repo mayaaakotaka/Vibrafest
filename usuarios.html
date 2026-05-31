@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerenciamento de Usuários - Festival de Música IFPR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="usuarios.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <span>Gerenciamento de Usuários</span>
+      <div class="header-actions">
+        <button onclick="window.location.href='index.html'">Início</button>
+        <button onclick="logout()" class="logout-btn">Sair</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <h2>Cadastrar Usuário</h2>
+    <form id="formUsuario">
+      <input type="text" id="nome" placeholder="Nome completo" required>
+      <input type="email" id="email" placeholder="E-mail" required>
+      <input type="password" id="senha" placeholder="Senha" required>
+      <select id="tipo" required aria-label="Tipo de usuário" title="Selecione o tipo de usuário">
+        <option value="">Selecione o tipo</option>
+        <option value="ADMIN">Administrador</option>
+        <option value="JURADO">Jurado</option>
+        <option value="USUARIO">Usuário Comum</option>
+        <option value="PLATEIA">Plateia</option>
+      </select>
+      <button type="submit">Cadastrar</button>
+    </form>
+
+    <h2>Lista de Usuários</h2>
+    <button id="btnCarregar">Atualizar Lista</button>
+    <table id="tabelaUsuarios">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nome</th>
+          <th>Email</th>
+          <th>Tipo</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <script>
+    const API_URL = "http://localhost:3000/usuarios"; // ajuste conforme sua rota base
+
+    // Cadastrar usuário
+    document.getElementById("formUsuario").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("nome").value;
+      const email = document.getElementById("email").value;
+      const senha = document.getElementById("senha").value;
+      const tipo = document.getElementById("tipo").value;
+
+      const resp = await fetch(`${API_URL}/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, email, senha, tipo }),
+      });
+
+      const data = await resp.json();
+      alert(data.message || "Erro ao cadastrar usuário");
+      carregarUsuarios();
+    });
+
+    // Carregar usuários
+    async function carregarUsuarios() {
+      const resp = await fetch(`${API_URL}/`);
+      const data = await resp.json();
+      const tbody = document.querySelector("#tabelaUsuarios tbody");
+      tbody.innerHTML = "";
+
+      data.usuarios.forEach(u => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${u.id}</td>
+          <td>${u.nome}</td>
+          <td>${u.email}</td>
+          <td>${u.tipo}</td>
+          <td class="actions">
+            <button onclick="editarUsuario(${u.id}, '${u.nome}', '${u.email}', '${u.tipo}')">Editar</button>
+            <button onclick="deletarUsuario(${u.id})">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Editar usuário (simples prompt)
+    async function editarUsuario(id, nomeAtual, emailAtual, tipoAtual) {
+      const nome = prompt("Novo nome:", nomeAtual);
+      const email = prompt("Novo e-mail:", emailAtual);
+      const tipo = prompt("Novo tipo (ADMIN/JURADO/USUARIO/PLATEIA):", tipoAtual);
+
+      if (!nome || !email || !tipo) return alert("Edição cancelada ou inválida.");
+
+      const resp = await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, email, tipo }),
+      });
+
+      const data = await resp.json();
+      alert(data.message);
+      carregarUsuarios();
+    }
+
+    // Deletar usuário
+    async function deletarUsuario(id) {
+      if (!confirm("Deseja realmente excluir este usuário?")) return;
+      const resp = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      const data = await resp.json();
+      alert(data.message);
+      carregarUsuarios();
+    }
+
+    // Botão atualizar lista
+    document.getElementById("btnCarregar").addEventListener("click", carregarUsuarios);
+
+    // Função de logout
+    function logout() {
+      if (confirm('Deseja realmente sair?')) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = 'index.html';
+      }
+    }
+
+    // Verificar autenticação
+    window.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      
+      if (!token || (user.tipo !== 'ADMIN' && user.tipo !== 'JURADO')) {
+        alert('Acesso restrito! Você precisa estar logado como Administrador ou Jurado.');
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      // Carrega lista inicial
+      carregarUsuarios();
+    });
+  </script>
+</body>
+</html>

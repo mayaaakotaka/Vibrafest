@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Login e Cadastro - Festival de Música IFPR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .login-container {
+      max-width: 450px;
+      margin: 3rem auto;
+      background: #fff;
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(25, 118, 210, 0.15);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #e3f2fd;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 1rem;
+      background: transparent;
+      border: none;
+      color: #666;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+    }
+
+    .tab-button.active {
+      color: #1976d2;
+      border-bottom-color: #1976d2;
+    }
+
+    .tab-button:hover {
+      color: #1976d2;
+      background: #f5f9ff;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #1565c0;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.8rem;
+      font-size: 1rem;
+      border: 2px solid #90caf9;
+      border-radius: 8px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #1976d2;
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 1rem;
+    }
+
+    .submit-btn:hover {
+      background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(25, 118, 210, 0.3);
+    }
+
+    .message {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .message.success {
+      background: #c8e6c9;
+      color: #2e7d32;
+      border: 1px solid #81c784;
+    }
+
+    .message.error {
+      background: #ffcdd2;
+      color: #c62828;
+      border: 1px solid #ef5350;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 1.5rem;
+      color: #1976d2;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    .back-link:hover {
+      color: #0d47a1;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎵 Festival de Música IFPR</h1>
+    <nav>
+      <button onclick="window.location.href='index.html'">Início</button>
+    </nav>
+  </header>
+
+  <div class="login-container">
+    <div class="tabs">
+      <button class="tab-button active" onclick="switchTab('login')">Login</button>
+      <button class="tab-button" onclick="switchTab('cadastro')">Cadastro</button>
+    </div>
+
+    <!-- Mensagens -->
+    <div id="message" class="message"></div>
+
+    <!-- Aba de Login -->
+    <div id="login-tab" class="tab-content active">
+      <h2 style="color: #1565c0; margin-top: 0;">Entrar</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">E-mail:</label>
+          <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="loginSenha">Senha:</label>
+          <input type="password" id="loginSenha" placeholder="Digite sua senha" required>
+        </div>
+        <button type="submit" class="submit-btn">Entrar</button>
+      </form>
+    </div>
+
+    <!-- Aba de Cadastro -->
+    <div id="cadastro-tab" class="tab-content">
+      <h2 style="color: #1565c0; margin-top: 0;">Criar Conta</h2>
+      <form id="cadastroForm">
+        <div class="form-group">
+          <label for="cadastroNome">Nome Completo:</label>
+          <input type="text" id="cadastroNome" placeholder="Seu nome completo" required>
+        </div>
+        <div class="form-group">
+          <label for="cadastroEmail">E-mail:</label>
+          <input type="email" id="cadastroEmail" placeholder="seu@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="cadastroSenha">Senha:</label>
+          <input type="password" id="cadastroSenha" placeholder="Mínimo 6 caracteres" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label for="cadastroTipo">Tipo de Perfil:</label>
+          <select id="cadastroTipo" required>
+            <option value="">Selecione o tipo</option>
+            <option value="USUARIO">Usuário Comum</option>
+            <option value="JURADO">Jurado/Administrador</option>
+            <option value="ADMIN">Administrador</option>
+          </select>
+        </div>
+        <button type="submit" class="submit-btn">Cadastrar</button>
+      </form>
+    </div>
+
+    <a href="index.html" class="back-link">← Voltar para o início</a>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:3000";
+
+    // Alternar entre abas
+    function switchTab(tab) {
+      // Remove active de todas as abas e botões
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-button').forEach(button => {
+        button.classList.remove('active');
+      });
+
+      // Adiciona active na aba selecionada
+      if (tab === 'login') {
+        document.getElementById('login-tab').classList.add('active');
+        document.querySelectorAll('.tab-button')[0].classList.add('active');
+      } else {
+        document.getElementById('cadastro-tab').classList.add('active');
+        document.querySelectorAll('.tab-button')[1].classList.add('active');
+      }
+
+      // Limpa mensagens
+      hideMessage();
+    }
+
+    // Mostrar mensagem
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type}`;
+      messageDiv.style.display = 'block';
+      setTimeout(hideMessage, 5000);
+    }
+
+    // Esconder mensagem
+    function hideMessage() {
+      document.getElementById('message').style.display = 'none';
+    }
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const senha = document.getElementById('loginSenha').value;
+
+      try {
+        // Aqui você faria a chamada à API de autenticação
+        // Por enquanto, vamos simular
+        const resp = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha }),
+        });
+
+        if (resp.ok) {
+          const data = await resp.json();
+          // Salvar token de autenticação (se a API retornar)
+          if (data.token) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+          }
+          showMessage('Login realizado com sucesso!', 'success');
+          setTimeout(() => {
+            // Redirecionar baseado no tipo de usuário
+            const userType = data.user?.tipo || 'USUARIO';
+            if (userType === 'JURADO' || userType === 'ADMIN') {
+              window.location.href = 'usuarios.html';
+            } else {
+              window.location.href = 'index.html';
+            }
+          }, 1500);
+        } else {
+          const data = await resp.json();
+          showMessage(data.message || 'E-mail ou senha incorretos!', 'error');
+        }
+      } catch (error) {
+        showMessage('Erro ao conectar com o servidor. Verifique se a API está rodando.', 'error');
+        console.error('Erro:', error);
+      }
+    });
+
+    // Cadastro
+    document.getElementById('cadastroForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('cadastroNome').value;
+      const email = document.getElementById('cadastroEmail').value;
+      const senha = document.getElementById('cadastroSenha').value;
+      const tipo = document.getElementById('cadastroTipo').value;
+
+      try {
+        const resp = await fetch(`${API_URL}/usuarios`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nome, email, senha, tipo }),
+        });
+
+        const data = await resp.json();
+
+        if (resp.ok) {
+          showMessage('Cadastro realizado com sucesso! Faça login para continuar.', 'success');
+          // Limpar formulário
+          document.getElementById('cadastroForm').reset();
+          // Mudar para aba de login após 2 segundos
+          setTimeout(() => {
+            switchTab('login');
+            document.getElementById('loginEmail').value = email;
+          }, 2000);
+        } else {
+          showMessage(data.message || 'Erro ao cadastrar usuário!', 'error');
+        }
+      } catch (error) {
+        showMessage('Erro ao conectar com o servidor. Verifique se a API está rodando.', 'error');
+        console.error('Erro:', error);
+      }
+    });
+
+    // Verificar se já está logado
+    window.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        // Usuário já está logado, redirecionar
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (user.tipo === 'JURADO' || user.tipo === 'ADMIN') {
+          window.location.href = 'usuarios.html';
+        } else {
+          window.location.href = 'index.html';
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+

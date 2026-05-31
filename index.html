@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Vibrafest - Festival de Música IFPR Campus Paranaguá</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .hero-section {
+            text-align: center;
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .festival-image {
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(25, 118, 210, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .hero-text {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.15);
+            max-width: 900px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .hero-text h2 {
+            color: #1565c0;
+            margin-top: 0;
+            font-size: 2rem;
+        }
+
+        .btn-votar {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 2rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-votar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .festival-image {
+                height: 250px;
+            }
+            
+            .hero-text {
+                padding: 1.5rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎵 Vibrafest</h1>
+        <nav id="navButtons">
+            <button id="btnLogin" onclick="window.location.href='login.html'">Login / Cadastro</button>
+            <button id="btnVotar" onclick="abrirVotacao()" style="display: none;">🗳️ Votar</button>
+            <button id="btnBandas" onclick="window.location.href='bandas.html'" style="display: none;">Minhas Bandas</button>
+            <button id="btnAdmin" onclick="window.location.href='usuarios.html'" style="display: none;">Área Admin</button>
+            <button id="btnLogout" onclick="logout()" style="display: none;">Sair</button>
+        </nav>
+    </header>
+
+    <div class="hero-section">
+        <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1200&q=80" 
+             alt="Festival de Música" 
+             class="festival-image">
+        
+        <div class="hero-text">
+            <h2>Bem-vindo ao Vibrafest!</h2>
+            <p>
+                O Vibrafest é um site para o festival de música da IFPR Campus Paranaguá. 
+                Venha ver as bandas no sábado agendado e vote na sua favorita! 
+                Aproveite a cultura local do Litoral Paranaense!!
+            </p>
+            <button class="btn-votar" onclick="abrirVotacao()">🗳️ Votar na Minha Banda Favorita</button>
+        </div>
+    </div>
+
+    <!-- Painel de Administrador -->
+    <div id="adminPanel" style="display: none; max-width: 1200px; margin: 2rem auto; padding: 0 2rem;">
+        <div style="background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(25, 118, 210, 0.15);">
+            <h2 style="color: #1565c0; margin-top: 0;">Painel Administrativo</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+                <button onclick="abrirModal('criarEvento')" class="admin-btn">
+                    <span style="font-size: 2rem;">📅</span>
+                    <h3>Criar Evento</h3>
+                    <p>Criar um novo evento do festival</p>
+                </button>
+                <button onclick="abrirModal('avaliarBandas')" class="admin-btn">
+                    <span style="font-size: 2rem;">⭐</span>
+                    <h3>Avaliar Bandas</h3>
+                    <p>Avaliar bandas inscritas</p>
+                </button>
+                <button onclick="abrirModal('liberarVotacao')" class="admin-btn">
+                    <span style="font-size: 2rem;">🗳️</span>
+                    <h3>Liberar Votação</h3>
+                    <p>Gerenciar votação popular</p>
+                </button>
+                <button onclick="abrirModal('gerenciarBandas')" class="admin-btn">
+                    <span style="font-size: 2rem;">🎸</span>
+                    <h3>Gerenciar Bandas</h3>
+                    <p>Editar informações e status das bandas</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Votação -->
+    <div id="modalVotacao" class="modal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h2>🗳️ Votar na Sua Banda Favorita</h2>
+                <button class="close" onclick="fecharModal('votacao')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="votacaoLogin" style="display: block;">
+                    <h3 style="color: #1565c0;">Acesso da Plateia</h3>
+                    <p>Para votar, informe seu CPF ou matrícula da IFPR:</p>
+                    <form id="formVotacaoLogin">
+                        <div class="form-group">
+                            <label>CPF ou Matrícula IFPR *</label>
+                            <input type="text" id="cpfMatricula" placeholder="CPF ou Matrícula" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nome Completo *</label>
+                            <input type="text" id="nomePlateia" placeholder="Seu nome completo" required>
+                        </div>
+                        <button type="submit" class="btn-action btn-primary">Continuar</button>
+                    </form>
+                </div>
+                <div id="votacaoConteudo" style="display: none;">
+                    <div class="form-group">
+                        <label for="selectEventoVotar">Selecione o Evento:</label>
+                        <select id="selectEventoVotar" onchange="carregarBandasParaVotacao()">
+                            <option value="">Selecione um evento</option>
+                        </select>
+                    </div>
+                    <div id="bandasVotacaoContainer" class="gallery" style="column-count: 3; margin-top: 2rem;">
+                        <p>Selecione um evento para ver as bandas disponíveis para votação.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Gerenciar Bandas (Admin) -->
+    <div id="modalGerenciarBandas" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2>🎸 Gerenciar Bandas</h2>
+                <button class="close" onclick="fecharModal('gerenciarBandas')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="selectEventoGerenciarBandas">Selecione o Evento:</label>
+                    <select id="selectEventoGerenciarBandas" onchange="carregarBandasAdmin()">
+                        <option value="">Selecione um evento</option>
+                    </select>
+                </div>
+                <div id="bandasAdminContainer">
+                    <p>Selecione um evento para ver e editar as bandas cadastradas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais Admin (mantidos do código anterior) -->
+    <!-- Modal Criar Evento -->
+    <div id="modalCriarEvento" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📅 Criar Novo Evento</h2>
+                <button class="close" onclick="fecharModal('criarEvento')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="formCriarEvento">
+                    <div class="form-group">
+                        <label for="eventoNome">Nome do Evento *</label>
+                        <input type="text" id="eventoNome" placeholder="Ex: Festival de Música 2024" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventoData">Data do Evento *</label>
+                        <input type="date" id="eventoData" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventoDescricao">Descrição *</label>
+                        <textarea id="eventoDescricao" placeholder="Descreva o evento..." rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventoRegulamento">Regulamento *</label>
+                        <textarea id="eventoRegulamento" placeholder="Regulamento do evento..." rows="6" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventoCritérios">Critérios de Avaliação *</label>
+                        <textarea id="eventoCritérios" placeholder="Critérios de avaliação (ex: Técnica, Criatividade, Apresentação)..." rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventoStatus">Status Inicial *</label>
+                        <select id="eventoStatus" required>
+                            <option value="RASCUNHO">Rascunho</option>
+                            <option value="INSCRICOES_ABERTAS">Inscrições Abertas</option>
+                            <option value="INSCRICOES_ENCERRADAS">Inscrições Encerradas</option>
+                            <option value="EM_ANDAMENTO">Em Andamento</option>
+                            <option value="FINALIZADO">Finalizado</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" onclick="fecharModal('criarEvento')" class="btn-action btn-secondary">Cancelar</button>
+                        <button type="submit" class="btn-action btn-primary">Criar Evento</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Avaliar Bandas -->
+    <div id="modalAvaliarBandas" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>⭐ Avaliar Bandas</h2>
+                <button class="close" onclick="fecharModal('avaliarBandas')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="selectEventoAvaliar">Selecione o Evento:</label>
+                    <select id="selectEventoAvaliar" onchange="carregarBandasParaAvaliar()">
+                        <option value="">Selecione um evento</option>
+                    </select>
+                </div>
+                <div id="bandasAvaliarContainer">
+                    <p>Selecione um evento para ver as bandas disponíveis para avaliação.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Liberar Votação -->
+    <div id="modalLiberarVotacao" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🗳️ Gerenciar Votação Popular</h2>
+                <button class="close" onclick="fecharModal('liberarVotacao')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="selectEventoVotacao">Selecione o Evento:</label>
+                    <select id="selectEventoVotacao" onchange="atualizarStatusVotacaoSelect()">
+                        <option value="">Selecione um evento</option>
+                    </select>
+                </div>
+                <div id="statusVotacao" style="margin: 1.5rem 0; padding: 1rem; background: #f5f9ff; border-radius: 8px;">
+                    <p><strong>Status da Votação:</strong> <span id="statusVotacaoTexto">-</span></p>
+                </div>
+                <div class="modal-footer">
+                    <button onclick="fecharModal('liberarVotacao')" class="btn-action btn-secondary">Fechar</button>
+                    <button onclick="abrirVotacaoAdmin()" class="btn-action btn-success">Abrir Votação</button>
+                    <button onclick="encerrarVotacaoAdmin()" class="btn-action btn-danger">Encerrar Votação</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:3000";
+        let plateiaLogada = null;
+
+        // Verificar autenticação e mostrar botões apropriados
+        window.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const token = localStorage.getItem('token');
+            plateiaLogada = JSON.parse(localStorage.getItem('plateia') || 'null');
+            
+            if (token) {
+                // Usuário logado
+                document.getElementById('btnLogin').style.display = 'none';
+                document.getElementById('btnLogout').style.display = 'block';
+                
+                // Mostrar botão de bandas para usuários comuns
+                if (user.tipo === 'USUARIO') {
+                    document.getElementById('btnBandas').style.display = 'block';
+                }
+                
+                // Mostrar painel admin para administradores/jurados
+                if (user.tipo === 'ADMIN' || user.tipo === 'JURADO') {
+                    document.getElementById('btnAdmin').style.display = 'block';
+                    document.getElementById('adminPanel').style.display = 'block';
+                    carregarEventosParaModais();
+                }
+            } else if (plateiaLogada) {
+                // Plateia logada
+                document.getElementById('btnLogin').style.display = 'none';
+                document.getElementById('btnVotar').style.display = 'block';
+            } else {
+                // Usuário não logado
+                document.getElementById('btnLogin').style.display = 'block';
+                document.getElementById('btnVotar').style.display = 'block';
+            }
+        });
+
+        // Função logout
+        function logout() {
+            if (confirm('Deseja realmente sair?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                localStorage.removeItem('plateia');
+                window.location.reload();
+            }
+        }
+
+        // Abrir modal de votação
+        function abrirVotacao() {
+            if (plateiaLogada) {
+                document.getElementById('votacaoLogin').style.display = 'none';
+                document.getElementById('votacaoConteudo').style.display = 'block';
+                carregarEventosParaVotacao();
+            } else {
+                document.getElementById('votacaoLogin').style.display = 'block';
+                document.getElementById('votacaoConteudo').style.display = 'none';
+            }
+            abrirModal('votacao');
+        }
+
+        // Login da plateia
+        document.getElementById('formVotacaoLogin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const cpfMatricula = document.getElementById('cpfMatricula').value.replace(/\D/g, ''); // Remove caracteres não numéricos
+            const nome = document.getElementById('nomePlateia').value;
+
+            // Detectar se é CPF (11 dígitos) ou matrícula
+            const isCPF = cpfMatricula.length === 11;
+            const isMatricula = cpfMatricula.length > 0 && cpfMatricula.length !== 11;
+
+            try {
+                // Tentar fazer login primeiro
+                let resp = await fetch(`${API_URL}/plateia/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        cpf: isCPF ? cpfMatricula : null,
+                        matricula: isMatricula ? cpfMatricula : null
+                    }),
+                });
+
+                if (!resp.ok) {
+                    // Se não encontrou, criar novo cadastro
+                    resp = await fetch(`${API_URL}/plateia`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            cpf: isCPF ? cpfMatricula : null,
+                            matricula: isMatricula ? cpfMatricula : null,
+                            nome
+                        }),
+                    });
+                }
+
+                const data = await resp.json();
+
+                if (resp.ok) {
+                    plateiaLogada = data.plateia;
+                    localStorage.setItem('plateia', JSON.stringify(plateiaLogada));
+                    document.getElementById('votacaoLogin').style.display = 'none';
+                    document.getElementById('votacaoConteudo').style.display = 'block';
+                    carregarEventosParaVotacao();
+                } else {
+                    alert(data.message || 'Erro ao fazer login!');
+                }
+            } catch (error) {
+                alert('Erro ao conectar com o servidor.');
+                console.error('Erro:', error);
+            }
+        });
+
+        // Carregar eventos para votação
+        async function carregarEventosParaVotacao() {
+            try {
+                const resp = await fetch(`${API_URL}/eventos`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const eventos = data.eventos || [];
+                    const select = document.getElementById('selectEventoVotar');
+                    select.innerHTML = '<option value="">Selecione um evento</option>';
+                    
+                    eventos.forEach(evento => {
+                        if (evento.votacaoAberta) {
+                            const option = document.createElement('option');
+                            option.value = evento.id;
+                            option.textContent = `${evento.nome} - ${new Date(evento.data).toLocaleDateString('pt-BR')}`;
+                            select.appendChild(option);
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Erro ao carregar eventos:', error);
+            }
+        }
+
+        // Carregar bandas para votação
+        async function carregarBandasParaVotacao() {
+            const eventoId = document.getElementById('selectEventoVotar').value;
+            if (!eventoId) return;
+
+            try {
+                const resp = await fetch(`${API_URL}/bandas?eventoId=${eventoId}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const bandas = data.bandas || [];
+                    exibirBandasParaVotacao(bandas);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar bandas:', error);
+            }
+        }
+
+        // Exibir bandas para votação (galeria)
+        function exibirBandasParaVotacao(bandas) {
+            const container = document.getElementById('bandasVotacaoContainer');
+            
+            if (bandas.length === 0) {
+                container.innerHTML = '<p>Nenhuma banda encontrada para este evento.</p>';
+                return;
+            }
+
+            container.innerHTML = bandas.map(banda => `
+                <div class="pin" style="cursor: pointer;" onclick="votarBanda(${banda.id}, ${banda.eventoId})">
+                    <img src="https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?auto=format&fit=crop&w=400&q=80" 
+                         alt="${banda.nomeBanda}" 
+                         onerror="this.src='https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80'">
+                    <div class="desc">${banda.nomeBanda}</div>
+                    <div class="info">${banda.nomeMusica}<br>${banda.genero}</div>
+                </div>
+            `).join('');
+        }
+
+        // Votar em uma banda
+        async function votarBanda(bandaId, eventoId) {
+            if (!plateiaLogada) {
+                alert('Você precisa estar logado para votar!');
+                return;
+            }
+
+            if (!confirm('Confirma seu voto nesta banda?')) return;
+
+            try {
+                const resp = await fetch(`${API_URL}/votacoes`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        bandaId,
+                        plateiaId: plateiaLogada.id,
+                        eventoId
+                    }),
+                });
+
+                const data = await resp.json();
+
+                if (resp.ok) {
+                    alert('Voto registrado com sucesso! Obrigado por participar!');
+                    fecharModal('votacao');
+                } else {
+                    alert(data.message || 'Erro ao registrar voto!');
+                }
+            } catch (error) {
+                alert('Erro ao conectar com o servidor.');
+                console.error('Erro:', error);
+            }
+        }
+
+        // Abrir modal
+        function abrirModal(modalId) {
+            const modal = document.getElementById(`modal${modalId.charAt(0).toUpperCase() + modalId.slice(1)}`);
+            if (modal) {
+                modal.classList.add('active');
+                if (modalId === 'avaliarBandas' || modalId === 'liberarVotacao') {
+                    carregarEventosParaModais();
+                }
+            }
+        }
+
+        // Fechar modal
+        function fecharModal(modalId) {
+            const modal = document.getElementById(`modal${modalId.charAt(0).toUpperCase() + modalId.slice(1)}`);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Carregar eventos para os modais admin
+        async function carregarEventosParaModais() {
+            try {
+                const resp = await fetch(`${API_URL}/eventos`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const eventos = data.eventos || [];
+                    
+                    // Popular selects
+                    ['selectEventoAvaliar', 'selectEventoVotacao', 'selectEventoGerenciarBandas'].forEach(selectId => {
+                        const select = document.getElementById(selectId);
+                        if (select) {
+                            select.innerHTML = '<option value="">Selecione um evento</option>';
+                            eventos.forEach(evento => {
+                                const option = document.createElement('option');
+                                option.value = evento.id;
+                                option.textContent = `${evento.nome} - ${new Date(evento.data).toLocaleDateString('pt-BR')}`;
+                                select.appendChild(option);
+                            });
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Erro ao carregar eventos:', error);
+            }
+        }
+
+        // Criar evento
+        document.getElementById('formCriarEvento').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const evento = {
+                nome: document.getElementById('eventoNome').value,
+                data: document.getElementById('eventoData').value,
+                descricao: document.getElementById('eventoDescricao').value,
+                regulamento: document.getElementById('eventoRegulamento').value,
+                criteriosAvaliacao: document.getElementById('eventoCritérios').value,
+                status: document.getElementById('eventoStatus').value
+            };
+
+            try {
+                const resp = await fetch(`${API_URL}/eventos`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(evento)
+                });
+
+                const data = await resp.json();
+
+                if (resp.ok) {
+                    alert('Evento criado com sucesso!');
+                    fecharModal('criarEvento');
+                    document.getElementById('formCriarEvento').reset();
+                    carregarEventosParaModais();
+                } else {
+                    alert(data.message || 'Erro ao criar evento!');
+                }
+            } catch (error) {
+                alert('Erro ao conectar com o servidor.');
+                console.error('Erro:', error);
+            }
+        });
+
+        // Carregar bandas para avaliar
+        async function carregarBandasParaAvaliar() {
+            const eventoId = document.getElementById('selectEventoAvaliar').value;
+            if (!eventoId) return;
+
+            try {
+                const resp = await fetch(`${API_URL}/bandas?eventoId=${eventoId}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const bandas = data.bandas || [];
+                    exibirBandasParaAvaliar(bandas);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar bandas:', error);
+            }
+        }
+
+        // Exibir bandas para avaliar
+        function exibirBandasParaAvaliar(bandas) {
+            const container = document.getElementById('bandasAvaliarContainer');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            
+            if (bandas.length === 0) {
+                container.innerHTML = '<p>Nenhuma banda encontrada para este evento.</p>';
+                return;
+            }
+
+            container.innerHTML = bandas.map(banda => `
+                <div class="banda-avaliacao">
+                    <h4>${banda.nomeBanda}</h4>
+                    <p><strong>Música:</strong> ${banda.nomeMusica}</p>
+                    <p><strong>Gênero:</strong> ${banda.genero}</p>
+                    <div class="criterio-avaliacao">
+                        <label>Nota (0-10):</label>
+                        <input type="number" id="nota_${banda.id}" min="0" max="10" step="0.1" placeholder="0.0">
+                    </div>
+                    <div class="criterio-avaliacao">
+                        <label>Comentários:</label>
+                        <textarea id="comentario_${banda.id}" placeholder="Digite seus comentários sobre a banda..."></textarea>
+                    </div>
+                    <button onclick="salvarAvaliacao(${banda.id}, ${user.id})" class="btn-action btn-primary" style="padding: 0.6rem 1.2rem;">Salvar Avaliação</button>
+                </div>
+            `).join('');
+        }
+
+        // Salvar avaliação
+        async function salvarAvaliacao(bandaId, juradoId) {
+            const nota = document.getElementById(`nota_${bandaId}`).value;
+            const comentario = document.getElementById(`comentario_${bandaId}`).value;
+
+            if (!nota || nota < 0 || nota > 10) {
+                alert('Por favor, insira uma nota válida entre 0 e 10.');
+                return;
+            }
+
+            try {
+                const resp = await fetch(`${API_URL}/avaliacoes`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        bandaId,
+                        juradoId,
+                        nota: parseFloat(nota),
+                        comentario
+                    })
+                });
+
+                const data = await resp.json();
+
+                if (resp.ok) {
+                    alert('Avaliação salva com sucesso!');
+                    carregarBandasParaAvaliar();
+                } else {
+                    alert(data.message || 'Erro ao salvar avaliação!');
+                }
+            } catch (error) {
+                alert('Erro ao conectar com o servidor.');
+                console.error('Erro:', error);
+            }
+        }
+
+        // Atualizar status da votação no select
+        async function atualizarStatusVotacaoSelect() {
+            const eventoId = document.getElementById('selectEventoVotacao').value;
+            if (!eventoId) {
+                document.getElementById('statusVotacaoTexto').textContent = '-';
+                return;
+            }
+
+            try {
+                const resp = await fetch(`${API_URL}/eventos/${eventoId}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    atualizarStatusVotacao(data.evento.votacaoAberta);
+                }
+            } catch (error) {
+                console.error('Erro ao buscar evento:', error);
+            }
+        }
+
+        // Abrir votação (admin)
+        async function abrirVotacaoAdmin() {
+            const eventoId = document.getElementById('selectEventoVotacao').value;
+            if (!eventoId) {
+                alert('Selecione um evento primeiro!');
+                return;
+            }
+
+            try {
+                const resp = await fetch(`${API_URL}/eventos/${eventoId}/votacao`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ votacaoAberta: true })
+                });
+
+                if (resp.ok) {
+                    alert('Votação aberta com sucesso!');
+                    atualizarStatusVotacao(true);
+                } else {
+                    alert('Erro ao abrir votação!');
+                }
+            } catch (error) {
+                alert('Erro ao conectar com o servidor.');
+                console.error('Erro:', error);
+            }
+        }
+
+        // Encerrar votação (admin)
+        async function encerrarVotacaoAdmin() {
+            const eventoId = document.getElementById('selectEventoVotacao').value;
+            if (!eventoId) {
+                alert('Selecione um evento primeiro!');
+                return;
+            }
+
+            if (!confirm('Tem certeza que deseja encerrar a votação?')) return;
+
+            try {
+                const resp = await fetch(`${API_URL}/eventos/${eventoId}/votacao`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ votacaoAberta: false })
+                });
+
+                if (resp.ok) {
+                    alert('Votação encerrada com sucesso!');
+                    atualizarStatusVotacao(false);
+                } else {
+                    alert('Erro ao encerrar votação!');
+                }
+            } catch (error) {
+                alert('Erro ao conectar com o servidor.');
+                console.error('Erro:', error);
+            }
+        }
+
+        // Atualizar status da votação
+        function atualizarStatusVotacao(aberta) {
+            const statusTexto = document.getElementById('statusVotacaoTexto');
+            statusTexto.textContent = aberta ? 'Votação Aberta' : 'Votação Encerrada';
+            statusTexto.style.color = aberta ? '#4caf50' : '#f44336';
+        }
+
+        // Carregar bandas para administração (editar dados/status)
+        async function carregarBandasAdmin() {
+            const eventoId = document.getElementById('selectEventoGerenciarBandas').value;
+            const container = document.getElementById('bandasAdminContainer');
+
+            if (!eventoId) {
+                container.innerHTML = '<p>Selecione um evento para ver e editar as bandas cadastradas.</p>';
+                return;
+            }
+
+            try {
+                const resp = await fetch(`${API_URL}/bandas?eventoId=${eventoId}`);
+                if (!resp.ok) {
+                    container.innerHTML = '<p>Erro ao carregar bandas para este evento.</p>';
+                    return;
+                }
+
+                const data = await resp.json();
+                const bandas = data.bandas || [];
+
+                if (bandas.length === 0) {
+                    container.innerHTML = '<p>Nenhuma banda cadastrada para este evento.</p>';
+                    return;
+                }
+
+                container.innerHTML = bandas.map(banda => `
+                    <div class="banda-card" style="margin-bottom: 1rem; padding: 1rem; border-radius: 8px; border: 1px solid #e3f2fd; background: #f5f9ff;">
+                        <h3 style="margin-top: 0; color: #1565c0;">${banda.nomeBanda}</h3>
+                        <p><strong>Música:</strong> ${banda.nomeMusica}</p>
+                        <p><strong>Gênero:</strong> ${banda.genero}</p>
+                        <p><strong>Status atual:</strong> <span class="status-badge status-${banda.status?.toLowerCase() || 'pendente'}">${banda.status || 'PENDENTE'}</span></p>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label>Novo status:</label>
+                            <select id="status_banda_${banda.id}">
+                                <option value="PENDENTE" ${banda.status === 'PENDENTE' ? 'selected' : ''}>PENDENTE</option>
+                                <option value="AVALIADA" ${banda.status === 'AVALIADA' ? 'selected' : ''}>AVALIADA</option>
+                                <option value="APROVADA" ${banda.status === 'APROVADA' ? 'selected' : ''}>APROVADA</option>
+                                <option value="REJEITADA" ${banda.status === 'REJEITADA' ? 'selected' : ''}>REJEITADA</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Link/Arquivo de áudio:</label>
+                            <input type="text" id="audio_banda_${banda.id}" value="${banda.arquivoAudio || ''}">
+                        </div>
+                        <div class="modal-footer" style="justify-content: flex-start;">
+                            <button class="btn-action btn-primary" onclick="salvarEdicaoBandaAdmin(${banda.id})">Salvar Alterações</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Erro ao carregar bandas (admin):', error);
+                container.innerHTML = '<p>Erro ao carregar bandas. Tente novamente.</p>';
+            }
+        }
+
+        // Salvar edição de banda (admin)
+        async function salvarEdicaoBandaAdmin(bandaId) {
+            const status = document.getElementById(`status_banda_${bandaId}`).value;
+            const arquivoAudio = document.getElementById(`audio_banda_${bandaId}`).value;
+
+            try {
+                const resp = await fetch(`${API_URL}/bandas/${bandaId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ status, arquivoAudio })
+                });
+
+                const data = await resp.json();
+
+                if (resp.ok) {
+                    alert('Dados da banda atualizados com sucesso!');
+                    carregarBandasAdmin();
+                } else {
+                    alert(data.message || 'Erro ao atualizar banda.');
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar banda (admin):', error);
+                alert('Erro ao atualizar banda.');
+            }
+        }
+    </script>
+</body>
+</html>
